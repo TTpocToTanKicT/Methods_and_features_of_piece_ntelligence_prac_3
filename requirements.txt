@@ -1,0 +1,41 @@
+@echo off
+REM Zapusk PR3: GUI okremo vid konsoli (pythonw + start).
+setlocal
+set "SSLKEYLOGFILE="
+cd /d "%~dp0"
+
+set "PY=%LOCALAPPDATA%\Programs\Python\Python312\python.exe"
+if exist "%PY%" goto run
+set "PY=%LOCALAPPDATA%\Programs\Python\Python311\python.exe"
+if exist "%PY%" goto run
+set "PY=%LOCALAPPDATA%\Programs\Python\Python310\python.exe"
+if exist "%PY%" goto run
+set "PY=%ProgramFiles%\Python312\python.exe"
+if exist "%PY%" goto run
+
+echo ERROR: Python not found in standard folders.
+echo Install from https://www.python.org/ or run: run_pr3.cmd
+pause
+exit /b 1
+
+:run
+for %%I in ("%PY%") do set "PYW=%%~dpIpythonw.exe"
+
+echo %*| findstr /i /c:"--no-gui" >nul
+if %errorlevel%==0 (
+  "%PY%" "%~dp0pr3_fuzzy_control.py" %*
+  if errorlevel 1 (
+    echo.
+    echo PROGRAM FAILED — see error above.
+    pause
+  )
+  exit /b %ERRORLEVEL%
+)
+
+if exist "%PYW%" (
+  start "" "%PYW%" "%~dp0pr3_fuzzy_control.py" %*
+) else (
+  start "" "%PY%" "%~dp0pr3_fuzzy_control.py" %*
+)
+echo Vikno vidkryto. Tse vikno cmd mozhna zakryty — programa zalyshytsja.
+exit /b 0
